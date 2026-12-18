@@ -19,7 +19,7 @@ comando; menção não conta (piso dos 694, A81–A91).
 | 11 | Estresse | ✅ | Fuzz de 10 mil séries hostis + 10 mil distâncias hostis |
 | 12 | Soak | ⚠️ GAP (dono: Pôti, prazo: 2026-12-25) | Aparelho 24/7 sem bancada longa; wrap de millis() corrigido e testado |
 | 13 | Spike | N/A | Leitura fixa de 1/min; sem rajada de entrada no desenho |
-| 14 | SAST | ✅ | Semgrep ERROR bloqueia + SARIF; CodeQL default setup no repositório |
+| 14 | SAST | ✅ | Semgrep ERROR bloqueia + SARIF; CodeQL real no CI (`codeql-action/init`+`analyze`, `security-extended`, JS/TS do simulador e da web) |
 | 15 | DAST | ✅ | ZAP baseline no site publicado, gate em HIGH |
 | 16 | IAST | N/A | Sem servidor instrumentável; SAST+DAST cobrem |
 | 17 | SCA | ✅ | npm audit HIGH+, Trivy CRITICAL/HIGH, Socket, Dependabot cooldown 7d |

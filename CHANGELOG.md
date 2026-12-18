@@ -1,5 +1,16 @@
 # Changelog — Caixa que Avisa
 
+## 1.0.2 — 2026-12-18
+
+- CodeQL real no CI (parecer ESP-12 de 18/12): job `codeql` com
+  `codeql-action/init` + `analyze`, consultas `security-extended`
+  sobre o JavaScript/TypeScript do simulador e da web, action fixada
+  por SHA e permissões mínimas (`contents: read` +
+  `security-events: write`). Antes só havia `upload-sarif` de
+  Semgrep/Trivy — nenhum `init`, ou seja, nenhuma análise CodeQL.
+  A matriz de testes afirmava "CodeQL default setup"; corrigida para
+  o job real. Nenhum workflow existente foi alterado além da adição.
+
 ## 1.0.1 — 2026-12-18
 
 - Segurança da interface local (parecer ESP-05): `GET /api/status` e
