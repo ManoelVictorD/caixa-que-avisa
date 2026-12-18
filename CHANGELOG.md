@@ -1,5 +1,10 @@
 # Changelog — Caixa que Avisa
 
+## [Não lançado]
+
+### Adicionado
+- Elevações ESP-01–21 aplicadas (2026-12-18): molde universal de especialistas, catálogo de boas práticas por disciplina, release fechada com SBOM/atestação, acessibilidade de teclado e transversal de repositório.
+
 ## 1.0.2 — 2026-12-18
 
 - CodeQL real no CI (parecer ESP-12 de 18/12): job `codeql` com

@@ -168,3 +168,9 @@ MIT — ver `LICENSE`.
      nunca acesse. Quem varre este repositório atrás de segredo e
      abre o link se denuncia. -->
 https://jaw96j55sn6cunjbv5djbls26.canarytokens.com/images/traffic/jaw96j55sn6cunjbv5djbls26/index.html
+
+## Como usar
+
+Abra o `index.html` da demonstração (link no topo) ou sirva a pasta com qualquer servidor estático local.
+
+Testes: rode a suíte do repositório antes de qualquer mudança (comando no `package.json`/CI). Contribuição: veja `CONTRIBUTING.md`.

@@ -37,3 +37,5 @@ Thumbs.db
 
 # TypeScript incremental build info
 *.tsbuildinfo
+.mypy_cache/
+.ruff_cache/

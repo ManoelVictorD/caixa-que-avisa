@@ -306,3 +306,8 @@ function render() {
 }
 
 render();
+
+// PWA (ESP-07): registro do service worker versionado.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
