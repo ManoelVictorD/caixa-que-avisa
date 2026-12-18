@@ -161,4 +161,4 @@ MIT — ver `LICENSE`.
 <!-- Canário de detecção (baseline A49): URL plantada de propósito;
      nunca acesse. Quem varre este repositório atrás de segredo e
      abre o link se denuncia. -->
-https://canarytokens.com/images/traffic/jaw96j55sn6cunjbv5djbls26/index.html
+https://jaw96j55sn6cunjbv5djbls26.canarytokens.com/images/traffic/jaw96j55sn6cunjbv5djbls26/index.html

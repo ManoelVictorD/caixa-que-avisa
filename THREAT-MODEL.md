@@ -50,4 +50,4 @@ exercitada: canário A49, uptime do site, ZAP semanal (A64).
 
 <!-- Canário de detecção (baseline A49): URL plantada de propósito;
      nunca acesse. -->
-https://canarytokens.com/images/traffic/jaw96j55sn6cunjbv5djbls26/index.html
+https://jaw96j55sn6cunjbv5djbls26.canarytokens.com/images/traffic/jaw96j55sn6cunjbv5djbls26/index.html
