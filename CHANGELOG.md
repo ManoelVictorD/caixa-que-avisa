@@ -10,6 +10,11 @@
   Semgrep/Trivy — nenhum `init`, ou seja, nenhuma análise CodeQL.
   A matriz de testes afirmava "CodeQL default setup"; corrigida para
   o job real. Nenhum workflow existente foi alterado além da adição.
+  O default setup (extended, JS/TS+Python) estava ligado nas
+  configurações do repositório e recusou o upload do advanced no
+  primeiro run; foi desligado via API e o job cobre as mesmas
+  linguagens em matriz (javascript-typescript + python), sem perda
+  de cobertura.
 
 ## 1.0.1 — 2026-12-18
 

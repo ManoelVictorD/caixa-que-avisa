@@ -191,6 +191,14 @@ jobs:
     permissions:
       contents: read
       security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # JS/TS do simulador e da web + Python dos scripts de frescor —
+        # as mesmas linguagens que o default setup cobria (desligado em
+        # 18/12/2026: default e advanced não coexistem, o analyze do
+        # primeiro run recusou o upload com o default ligado).
+        language: [javascript-typescript, python]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -198,12 +206,12 @@ jobs:
       - name: Inicializar CodeQL (security-extended)
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
-          languages: javascript-typescript
+          languages: ${{ matrix.language }}
           queries: security-extended
       - name: Analisar com CodeQL
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
-          category: "/language:javascript-typescript"
+          category: "/language:${{ matrix.language }}"
 
   firmware:
     name: Firmware ESP32 (PlatformIO build + testes Unity)
