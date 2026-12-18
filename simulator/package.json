@@ -1,0 +1,20 @@
+{
+  "description": "Simulador do caixa-que-avisa: nível da caixa d'água, autonomia projetada, cortes da rede e cenários de verão (ESP32 + JSN-SR04T).",
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "4.1.12",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "name": "caixa-que-avisa-simulator",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
