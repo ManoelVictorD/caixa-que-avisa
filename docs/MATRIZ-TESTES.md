@@ -6,7 +6,7 @@ comando; menção não conta (piso dos 694, A81–A91).
 
 | # | Camada | Estado | Evidência / justificativa |
 |---|---|---|---|
-| 1 | Unidade | ✅ | Vitest 26 testes (núcleo/cenários) + Unity nativo (`test_caixa`, `test_local_url`, `test_monotonic`, `test_webhook`) no CI: `pio test -e native` |
+| 1 | Unidade | ✅ | Vitest 26 testes (núcleo/cenários) + Unity nativo (`test_caixa`, `test_local_url`, `test_monotonic`, `test_token`, `test_webhook`) no CI: `pio test -e native` |
 | 2 | Componente | ✅ | Painel exercitado por interação real no console-check e no quality-check (cenários, slider, exportações) |
 | 3 | Integração | ✅ | Cenário → resumo → cortes → relatório txt/csv/json; trackers integrados no Unity |
 | 4 | Contrato/API | ✅ | Contrato do webhook e de `/api/status` documentados (`docs/alerta-local.md`) e gerados com campos fixos testados |

@@ -9,8 +9,11 @@
 // da casa (docs/alerta-local.md). Sem rede, apita e registra igual.
 //
 // Segurança: nenhuma credencial padrão. Sem secrets.h não há Wi-Fi,
-// web nem OTA. Silenciar pela web exige DEVICE_TOKEN; OTA exige
-// OTA_PASSWORD; webhook sem segredo não sai (fail-closed).
+// web nem OTA. Ler status/página e silenciar pela web exigem
+// DEVICE_TOKEN (cabeçalho X-Device-Token ou Basic com o token como
+// senha), conferido em tempo constante; sem token definido as
+// rotas respondem 403 sem dado nenhum (fail-closed). OTA exige
+// OTA_PASSWORD; webhook sem segredo não sai.
 #include <Arduino.h>
 #include <ArduinoOTA.h>
 #include <HTTPClient.h>
@@ -23,6 +26,7 @@
 #include "caixa.h"
 #include "local_url.h"
 #include "monotonic.h"
+#include "token.h"
 #include "webhook.h"
 
 #if __has_include("secrets.h")
@@ -207,7 +211,49 @@ void CabecalhosSeguranca() {
       "form-action 'self'");
 }
 
+// Autenticação da interface local: DEVICE_TOKEN pelo cabeçalho
+// X-Device-Token (automação) ou Basic com o token como senha
+// (navegador). Sem token definido, nada autoriza (fail-closed,
+// coerente com a rota de silenciar desde o nascimento).
+bool Autorizado() {
+  if (strlen(DEVICE_TOKEN) == 0) return false;
+  if (caixa::TokenConfere(DEVICE_TOKEN,
+                          server.header("X-Device-Token").c_str())) {
+    return true;
+  }
+  return caixa::BasicConfere(server.header("Authorization").c_str(),
+                             DEVICE_TOKEN);
+}
+
+// Recusa de leitura sem vazar dado da casa: com token definido,
+// 401 + desafio Basic (o navegador pede a senha); sem token, 403
+// seco — a rota está desligada, pedir senha seria teatro.
+void RecusarLeitura(bool pagina) {
+  CabecalhosSeguranca();
+  const bool tem_token = strlen(DEVICE_TOKEN) > 0;
+  if (tem_token) {
+    server.sendHeader("WWW-Authenticate",
+                      "Basic realm=\"Caixa que Avisa\", charset=\"UTF-8\"");
+  }
+  if (pagina) {
+    server.send(
+        tem_token ? 401 : 403, "text/html; charset=utf-8",
+        "<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+        "<title>Caixa que Avisa</title></head><body><h1>Caixa que Avisa</h1>"
+        "<p>Acesso restrito: informe o token do aparelho (senha do "
+        "navegador ou cabeçalho X-Device-Token).</p></body></html>");
+  } else {
+    server.send(tem_token ? 401 : 403, "application/json",
+                "{\"erro\":\"nao autorizado\"}");
+  }
+}
+
 void RotaStatus() {
+  if (!Autorizado()) {
+    RecusarLeitura(false);
+    return;
+  }
   float lph = 0;
   float autonomia = 0;
   const bool tem_autonomia = tem_leitura && consumo.LitrosPorHora(&lph) &&
@@ -229,6 +275,10 @@ void RotaStatus() {
 }
 
 void RotaPagina() {
+  if (!Autorizado()) {
+    RecusarLeitura(true);
+    return;
+  }
   CabecalhosSeguranca();
   String pagina =
       "<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\">"
@@ -248,9 +298,9 @@ void RotaPagina() {
 }
 
 void RotaSilenciar() {
-  // Sem token definido, a rota nem existe na prática (fail-closed).
-  if (strlen(DEVICE_TOKEN) == 0 ||
-      server.header("X-Device-Token") != DEVICE_TOKEN) {
+  // Sem token definido, a rota nem existe na prática (fail-closed);
+  // com token, a conferência é em tempo constante (token.h).
+  if (!Autorizado()) {
     CabecalhosSeguranca();
     server.send(403, "application/json", "{\"erro\":\"token invalido\"}");
     return;
@@ -287,6 +337,11 @@ void setup() {
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
     configTime(-3 * 3600, 0, "pool.ntp.br", "time.google.com");
+    // O WebServer só coleta Authorization por padrão; sem registrar
+    // X-Device-Token aqui, server.header() voltaria sempre vazio e
+    // nenhuma automação conseguiria autenticar pelo cabeçalho.
+    static const char* kCabecalhosColetados[] = {"X-Device-Token"};
+    server.collectHeaders(kCabecalhosColetados, 1);
     server.on("/", HTTP_GET, RotaPagina);
     server.on("/api/status", HTTP_GET, RotaStatus);
     server.on("/api/silenciar", HTTP_POST, RotaSilenciar);

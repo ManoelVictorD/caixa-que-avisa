@@ -23,8 +23,10 @@ Navegador (web/ + simulator/) ── mesmo núcleo em TypeScript
   direto (`pulseIn`), HMAC via PSA Crypto da plataforma. Menos
   dependência, menos superfície.
 - **Fail-closed em tudo que sai**: sem segredo não há webhook; sem
-  token não silencia pela web; sem senha não há OTA; sem Wi-Fi não
-  há interface. Nenhuma credencial padrão.
+  token não lê status/página nem silencia pela web (403 sem dado);
+  sem senha não há OTA; sem Wi-Fi não há interface. Nenhuma
+  credencial padrão. Token conferido em tempo constante
+  (`firmware/src/token.h`).
 - **Inferência rotulada**: corte da rede é inferido do comportamento
   do nível e dito como inferido em toda saída.
 - **Build reproduzível**: PlatformIO pinado, CI compila ESP32 e roda

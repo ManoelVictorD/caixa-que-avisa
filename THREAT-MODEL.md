@@ -15,7 +15,9 @@ do repositório e troca em incidente, não promessa de cofre.
 | Webhook redirecionado para fora (SSRF/exfiltração) | Parsing real de URL: só `http://` para localhost/`*.local`/IPv4 privado, userinfo recusado, teste nativo de hosts disfarçados (`test_local_url`) |
 | Alerta forjado ou repetido (replay) na LAN | HMAC-SHA256 sobre `<timestamp>.<nonce>.<corpo>`, nonce monotônico persistido antes do envio, janela de 5 min no receptor (`docs/alerta-local.md`) |
 | JSON injetado pelo nome da caixa | Escape JSON real, valor inválido vira `null`, buffer pequeno recusa em vez de enviar cortado (`test_webhook`) |
-| Interface web do aparelho abusada | Só LAN, cabeçalhos de segurança, sem CORS, escrita só com `X-Device-Token`, 404 JSON sem vazar caminho |
+| Interface web do aparelho abusada | Só LAN, cabeçalhos de segurança, sem CORS, leitura (`/`, `/api/status`) e escrita (`/api/silenciar`) só com `DEVICE_TOKEN` (`X-Device-Token` ou Basic, senha = token), 404 JSON sem vazar caminho |
+| Token adivinhado por oráculo de tempo na LAN | Comparação em tempo constante no núcleo puro (`firmware/src/token.h`, `test_token`): sem saída antecipada, comprimento na acumulação; sem token definido, 403 sem dado (fail-closed) |
+| Hábito da casa lido por qualquer aparelho da LAN | Status/página autenticados desde 18/12/2026 (parecer ESP-05): nível, autonomia e cortes exigem o token; recusa não vaza estado nem nível |
 | OTA com imagem trocada | OTA só na LAN e só com senha do dono; produção pede secure boot v2 + flash encryption + imagem assinada (ESP-IDF) — o build Arduino de bancada declara esse limite em vez de fingir assinatura |
 | Sensor enganado (eco perdido, respingo, travado) | Mediana de 5 ecos, zona morta/alcançe recusados, sem leitura nunca vira número, nível idêntico >6 h sinalizado como travado |
 | Alerta oscilando na fronteira (fadiga) | Histerese 30/35% e 15/20%; buzzer só no crítico/sem sensor; silêncio de 30 min por botão/token |
@@ -39,8 +41,10 @@ exercitada: canário A49, uptime do site, ZAP semanal (A64).
 
 ## Residuais declarados
 
-- HTTP puro na LAN para webhook e interface: quem já está na rede de
-  casa lê o nível; TLS termina na automação local se o dono quiser.
+- HTTP puro na LAN para webhook e interface: o nível exige o token,
+  mas o token trafega em claro — quem captura o tráfego da rede de
+  casa captura a credencial. TLS termina na automação local se o
+  dono quiser; rede de convidados/VLAN separada reduz a exposição.
   Assinatura HMAC protege integridade/autenticidade do alerta, não
   confidencialidade.
 - Sem bancada física neste nascimento: HIL, boot em hardware e

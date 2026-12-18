@@ -37,9 +37,10 @@ agora, chamar o caminhão-pipa ou esperar a rede voltar.
 - **Eco perdido, ruído e nível travado** tratados como dado ruim
   explícito: mediana de 5 ecos, zona morta recusada, travamento
   acima de 6 h sinalizado.
-- **Interface web só na rede de casa** (`/` e `/api/status`) e
-  **webhook local assinado** para a automação da casa repassar o
-  alerta (ver `docs/alerta-local.md`).
+- **Interface web só na rede de casa e autenticada** (`/` e
+  `/api/status` exigem o `DEVICE_TOKEN`) e **webhook local
+  assinado** para a automação da casa repassar o alerta (ver
+  `docs/alerta-local.md`).
 - **Simulador completo no navegador** com o mesmo núcleo de cálculo
   do firmware: 5 cenários (rede normal, corte no verão, casa cheia,
   sensor falhando, caixa de 500 L), medidor de nível, gráfico de
@@ -113,9 +114,9 @@ pio run -e esp32dev -t upload   # grava no ESP32 ligado por USB
 
 Sem `secrets.h`, o aparelho roda 100% local (LED + buzzer + registro),
 sem rede. **Nenhuma credencial padrão existe**: interface web só sobe
-com Wi-Fi configurado, silenciar pela web exige `DEVICE_TOKEN`, OTA
-só liga com `OTA_PASSWORD` definida por você e webhook sem segredo
-não sai.
+com Wi-Fi configurado, ler o status/página e silenciar pela web
+exigem `DEVICE_TOKEN`, OTA só liga com `OTA_PASSWORD` definida por
+você e webhook sem segredo não sai.
 
 Simulador e testes do núcleo em TypeScript:
 
@@ -130,8 +131,13 @@ cd ../web && npm ci && npm run build && npm run preview
   (parsing real de URL, userinfo recusado), assinado com
   HMAC-SHA256 sobre `<timestamp>.<nonce>.<corpo>`, nonce persistido
   contra replay; sem segredo, nada sai (fail-closed).
-- Interface web com cabeçalhos de segurança, sem CORS, escrita só
-  com token; leitura de status é da rede de casa.
+- Interface web com cabeçalhos de segurança, sem CORS: leitura de
+  status/página e silenciar exigem o `DEVICE_TOKEN` (cabeçalho
+  `X-Device-Token` para automação ou Basic com o token como senha
+  no navegador), conferido em tempo constante. Sem token definido,
+  as rotas respondem 403 sem dado nenhum da casa (fail-closed);
+  com token e credencial errada/ausente, 401. Nível, autonomia e
+  cortes não são mais legíveis por qualquer aparelho da LAN.
 - OTA na LAN só com senha sua; para produção, secure boot v2 +
   imagem assinada (ver `THREAT-MODEL.md`) — o build Arduino de
   bancada não finge assinatura que não tem.

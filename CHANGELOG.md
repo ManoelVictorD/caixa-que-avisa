@@ -1,5 +1,21 @@
 # Changelog — Caixa que Avisa
 
+## 1.0.1 — 2026-12-18
+
+- Segurança da interface local (parecer ESP-05): `GET /api/status` e
+  a página inicial passam a exigir o `DEVICE_TOKEN` (cabeçalho
+  `X-Device-Token` ou Basic com o token como senha) — nível,
+  autonomia e cortes não são mais legíveis por qualquer aparelho da
+  LAN. Sem token definido, 403 sem dado (fail-closed); credencial
+  errada/ausente, 401 com desafio Basic.
+- Comparação do token em tempo constante no núcleo puro
+  (`firmware/src/token.h` + `test_token` no Unity nativo), no lugar
+  do `String !=` que vazava por oráculo de tempo.
+- Correção de coleta de cabeçalho: o WebServer só coleta
+  `Authorization` por padrão; `X-Device-Token` agora é registrado
+  com `collectHeaders` — antes o cabeçalho nunca chegava à rota e
+  silenciar por automação sempre era recusado no hardware.
+
 ## 1.0.0 — 2026-12-18
 
 - Nascimento completo: firmware ESP32 (PlatformIO) com sensor

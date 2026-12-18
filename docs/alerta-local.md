@@ -27,3 +27,21 @@ credenciais que já moram lá.
 
 Exemplo de texto: "Caixa que Avisa: nivel-critico em Caixa d'água de
 casa (120 L, 12%). Confira a rede e economize."
+
+## Leitura de status (autenticada)
+
+`GET /api/status` e a página `GET /` exigem o `DEVICE_TOKEN`
+(secrets.h), por cabeçalho `X-Device-Token: <token>` (automação) ou
+HTTP Basic com o token como senha e qualquer usuário (navegador).
+A conferência é em tempo constante (`firmware/src/token.h`).
+
+- Sem token definido no aparelho: `403` sem dado nenhum
+  (fail-closed, igual à rota de silenciar).
+- Token definido e credencial ausente/errada: `401` com
+  `WWW-Authenticate: Basic`, corpo sem nível/autonomia/cortes.
+- Autenticado: JSON com `caixa`, `estado` (`normal`, `baixo`,
+  `critico`, `sem-sensor`), `litros`, `percentual`, `autonomia_h`
+  (null sem leitura/estimativa), `cortes_total`, `corte_aberto`,
+  `nivel_travado` e `horario`.
+- `POST /api/silenciar` usa a mesma autenticação; recusa é `403`
+  com `{"erro":"token invalido"}` (contrato desde o nascimento).
