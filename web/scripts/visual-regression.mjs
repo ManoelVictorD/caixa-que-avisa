@@ -5,8 +5,8 @@
 //   node scripts/visual-regression.mjs --atualizar-baselines
 // Uso: node scripts/visual-regression.mjs [--url http://127.0.0.1:4173/]
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
@@ -56,6 +56,7 @@ const executablePath = findChrome();
 if (!executablePath) { console.error("ERRO: Chrome/Chromium não encontrado"); process.exit(2); }
 const axeFonte = readFileSync(join(raiz, "node_modules", "axe-core", "axe.min.js"), "utf8");
 mkdirSync(BASELINES, { recursive: true });
+const dirCapturas = mkdtempSync(join(tmpdir(), "caixa-visual-"));
 const browser = await chromium.launch({ executablePath,
   args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
     "--font-render-hinting=none", "--disable-lcd-text", "--force-device-scale-factor=1"] });
@@ -91,8 +92,11 @@ try {
     });
     await page.waitForTimeout(150);
     const foto = await page.screenshot();
-    mkdirSync("/tmp/caixa-visual", { recursive: true });
-    writeFileSync(`/tmp/caixa-visual/${nome}.png`, foto);
+    // Capturas em diretório temporário privado criado com mkdtempSync
+    // (nome imprevisível, modo 0700): caminho fixo em /tmp é previsível
+    // e permite symlink/escrita por outro usuário local (CodeQL
+    // js/insecure-temporary-file #8).
+    writeFileSync(join(dirCapturas, `${nome}.png`), foto, { mode: 0o600 });
     const baselinePath = join(BASELINES, `${nome}.png`);
     if (ATUALIZAR || !existsSync(baselinePath)) {
       writeFileSync(baselinePath, foto);
