@@ -23,4 +23,12 @@ export default tseslint.config(
           message: "document.write proibido (A88)." }],
     },
   },
+  {
+    // Service worker (public/sw.js): globais proprios do contexto
+    // (self/caches/fetch), sem enfraquecer nenhuma regra.
+    files: ["public/sw.js"],
+    languageOptions: {
+      globals: { ...globals.serviceworker },
+    },
+  },
 );

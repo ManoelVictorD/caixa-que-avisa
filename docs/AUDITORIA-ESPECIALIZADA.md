@@ -59,3 +59,5 @@ refutação prosperou; nenhum defeito real encontrado nesta passada.
 - Causa/correcao: wf-codeql-linguagens: matriz CodeQL com c-cpp, javascript-typescript, python (security-extended, build-mode none, category por linguagem); gh-workflows-ativos: workflow CI estava disabled_manually e foi reativado via API (PUT actions/workflows/<id>/enable, HTTP 204) antes deste push.
 - Verificacao: diff conferido arquivo a arquivo, scripts alterados executados localmente quando aplicavel e CI no HEAD deste commit acompanhado ate concluir; alertas CodeQL nao-Scorecard abertos conferidos apos o run.
 - AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
+
+- Correcao na mesma passada (CI reativado): eslint reprovava public/sw.js por no-undef de self/caches/fetch; config ganhou bloco do service worker com globals.serviceworker, sem enfraquecer regra.
