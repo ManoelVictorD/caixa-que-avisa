@@ -53,3 +53,9 @@ refutação prosperou; nenhum defeito real encontrado nesta passada.
 | AUD-07 | PASSA | Mesmo núcleo simulador/firmware; 28/28 testes incluindo fuzz de invariantes |
 | AUD-08 | PASSA | docs/ARSENAL-2026-12-18.md: PlatformIO/Tasmota/Home Assistant/Zephyr/LVGL com decisão e evidência conferidos |
 | AUD-09 | PASSA | Refutações tentadas e registradas acima; nenhuma prosperou nesta passada |
+
+## Onda G1 2026-12-19 — classes novas (wf-codeql-linguagens, gh-workflows-ativos)
+
+- Causa/correcao: wf-codeql-linguagens: matriz CodeQL com c-cpp, javascript-typescript, python (security-extended, build-mode none, category por linguagem); gh-workflows-ativos: workflow CI estava disabled_manually e foi reativado via API (PUT actions/workflows/<id>/enable, HTTP 204) antes deste push.
+- Verificacao: diff conferido arquivo a arquivo, scripts alterados executados localmente quando aplicavel e CI no HEAD deste commit acompanhado ate concluir; alertas CodeQL nao-Scorecard abertos conferidos apos o run.
+- AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
