@@ -10,6 +10,10 @@ junto.
 ▶ **Simulador sem hardware:**
 https://manoelvictord.github.io/caixa-que-avisa/
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](web/tests/visual-baselines/desktop.png)
+
 ## Por que agora
 
 No lançamento da Operação Verão Integrada 2026/2027 (11/12/2026,
