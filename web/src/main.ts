@@ -161,6 +161,7 @@ function render() {
   const grade = el("div", "grade");
 
   const cartaoMedidor = el("section", "cartao medidor");
+  cartaoMedidor.id = "medidor";
   cartaoMedidor.setAttribute("aria-label", "Medidor de nível e autonomia");
   cartaoMedidor.append(el("h2", undefined, nomeCaixa.trim() || "Caixa d'água"));
   cartaoMedidor.append(medidor(resumo));
@@ -183,6 +184,7 @@ function render() {
   cartaoMedidor.append(numeros);
 
   const cartaoGrafico = el("section", "cartao");
+  cartaoGrafico.id = "simulador";
   cartaoGrafico.append(el("h2", undefined, "Simulador sem hardware — 48 horas"));
   const cenarios = el("div", "cenarios");
   cenarios.setAttribute("role", "group");
@@ -270,6 +272,7 @@ function render() {
 
   const secoes2 = el("div", "secoes");
   const cartaoCalibracao = el("section", "cartao");
+  cartaoCalibracao.id = "calibracao";
   cartaoCalibracao.append(el("h2", undefined, "Calibração guiada"));
   const passos = el("ol", "passos");
   for (const passo of [
@@ -306,6 +309,11 @@ function render() {
 }
 
 render();
+
+// Atalho do manifest (ESP-07 A125): rola ate a secao pedida no hash.
+if (location.hash.length > 1) {
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
 
 // PWA (ESP-07): registro do service worker versionado.
 if ('serviceWorker' in navigator) {
