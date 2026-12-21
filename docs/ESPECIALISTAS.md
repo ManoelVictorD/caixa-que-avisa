@@ -86,3 +86,40 @@ Camadas aplicáveis executadas no CI do repo (unidade/integração/contrato/e2e/
 - AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
 
 - Correcao na mesma passada (CI reativado): eslint reprovava public/sw.js por no-undef de self/caches/fetch; config ganhou bloco do service worker com globals.serviceworker, sem enfraquecer regra.
+
+## ESP-09 2026-12-21 13:30 (frente E, IoT e embarcados)
+
+Estado conferido no HEAD remoto antes desta passada e corrigido no
+codigo, nao so neste documento:
+
+| Item | Estado |
+|---|---|
+| Watchdog no firmware | adicionado nesta passada (30 s, reset no loop) |
+| LWT (Last Will) | sem MQTT: LWT N/A por superficie inexistente |
+| Anti-rollback | aplicado: sequencia monotonica de versao (kFirmwareSeqEsp09) persistida em NVS no namespace esp09, downgrade recusado e upgrade aceito na logica pura firmware/src/esp09_guard.h, com teste firmware/test/test_esp09 (downgrade recusado, upgrade e mesma sequencia aceitos, sequencia persistida nunca recua) |
+| Atestacao remota (RFC 9334, A159) | aplicada na camada pura: superficie e o OTA local por senha (ArduinoOTA) e o webhook assinado |
+
+Atestacao na camada pura testavel em host (firmware/src/esp09_guard.h):
+nonce unico e crescente, medicao SHA-256 de repo, sequencia e
+configuracao, resposta HMAC-SHA256 com a chave do aparelho, nonce
+repetido ou que recua recusado, medicao divergente recusada sem
+liberacao, assinatura invalida recusada e medicao conforme liberando,
+tudo provado em firmware/test/test_esp09. A medicao da partida e
+calculada e registrada no log serial pelo main.cpp.
+
+Abertos nomeados, sem fingir bancada que nao existe:
+
+- OTA assinado A/B: aberto. Falta particao A/B, imagem assinada com
+  verificacao no aparelho e bancada para provar troca e retorno. Sem
+  isso, a recusa de downgrade vale na logica e na deteccao da partida
+  (sequencia persistida maior sinaliza e registra), nao na instalacao.
+- Secure boot em hardware: aberto. Falta gravar efuse de secure boot
+  e flash encryption em aparelho real e provar a partida recusando
+  imagem nao assinada. Nenhuma evidencia de bancada ou efuse existe
+  hoje neste repo.
+- Atestacao com raiz de confianca em hardware: aberto onde aplicavel.
+  A chave do aparelho e a medicao hoje sao de software; falta elemento
+  seguro ou efuse com chave nao extraivel e verificador em producao
+  liberando comando ou segredo somente apos a atestacao.
+- HIL e bancada real: aberto. Os testes desta passada sao de host
+  (Unity nativo no CI); nenhum aparelho fisico foi exercitado.
