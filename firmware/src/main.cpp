@@ -17,6 +17,7 @@
 #include <Arduino.h>
 #include <esp_task_wdt.h>
 #include "esp09_guard.h"
+#include "esp09_ota.h"
 #include <ArduinoOTA.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
@@ -331,7 +332,7 @@ void AtualizarSaidas(uint64_t agora_ms) {
 // secure boot em hardware, aberto nomeado em docs/ESPECIALISTAS.md.
 // O alerta local nunca e desligado por isto: aparelho de seguranca
 // mudo e pior que aparelho em versao antiga sinalizada.
-static constexpr uint32_t kFirmwareSeqEsp09 = 1;
+static constexpr uint32_t kFirmwareSeqEsp09 = 2;
 static bool g_downgrade_detectado_esp09 = false;
 static uint8_t g_medicao_esp09[32] = {};
 static void VerificarAntiRollbackEsp09() {
@@ -342,16 +343,21 @@ static void VerificarAntiRollbackEsp09() {
       caixa::DecisaoVersao::kDowngradeRecusado) {
     g_downgrade_detectado_esp09 = true;
     Serial.println("ESP-09: downgrade recusado, sequencia persistida maior");
-  } else if (kFirmwareSeqEsp09 > persistida) {
-    prefs_esp09.putUInt("fw_seq", caixa::SequenciaPersistidaApos(
-                                     kFirmwareSeqEsp09, persistida));
   }
+  // A sequencia persistida so avanca na confirmacao de saude da
+  // imagem (Esp09OtaSaudeTick no loop): imagem nova que nao
+  // confirma retorna a anterior sem virar downgrade.
   prefs_esp09.end();
   Serial.printf("ESP-09: sequencia %u, downgrade detectado: %s\n",
                 static_cast<unsigned>(kFirmwareSeqEsp09),
                 g_downgrade_detectado_esp09 ? "sim" : "nao");
-  caixa::MedirFirmware("caixa-que-avisa", kFirmwareSeqEsp09, "producao",
-                        g_medicao_esp09);
+  char particao_esp09[17] = "desconhecida";
+  uint8_t hash_imagem_esp09[32] = {};
+  caixa::ota_aparelho::ParticaoAtiva(particao_esp09, sizeof(particao_esp09));
+  caixa::ota_aparelho::HashImagemAtiva(hash_imagem_esp09);
+  caixa::MedirFirmwareCompleta("caixa-que-avisa", kFirmwareSeqEsp09, "producao",
+                              particao_esp09, hash_imagem_esp09,
+                              g_medicao_esp09);
   Serial.printf("ESP-09: medicao %02x%02x%02x%02x\n", g_medicao_esp09[0],
                 g_medicao_esp09[1], g_medicao_esp09[2], g_medicao_esp09[3]);
 }
@@ -405,6 +411,7 @@ void setup() {
 }
 
 void loop() {
+  caixa::ota_aparelho::Esp09OtaSaudeTick(kFirmwareSeqEsp09);
   esp_task_wdt_reset();
   const uint64_t agora_ms = relogio.Update(millis());
   if (web_ligada) {
