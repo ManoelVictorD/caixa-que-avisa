@@ -22,6 +22,8 @@ workflows:
         - 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'
     '.github/workflows/frescor-dados.yml': []
     '.github/workflows/frescor-firmware.yml': []
+    '.github/workflows/links-integros.yml':
+        - 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'
     '.github/workflows/pages.yml':
         - 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09'
         - 'actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d'
