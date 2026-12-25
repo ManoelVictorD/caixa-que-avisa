@@ -78,7 +78,7 @@ function medidor(resumo: Resumo): SVGSVGElement {
   }
   const grande = svgEl("text", { x: "120", y: "160", "text-anchor": "middle",
     "font-size": "44", "font-weight": "800", fill: "#07304a" }, svg);
-  grande.textContent = resumo.pctAtual === null ? "—" : `${Math.round(pct)}%`;
+  grande.textContent = resumo.pctAtual === null ? "-" : `${Math.round(pct)}%`;
   const tampa = svgEl("text", { x: "120", y: "20", "text-anchor": "middle",
     "font-size": "12", fill: "#33566b" }, svg);
   tampa.textContent = "sensor na tampa ↓";
@@ -129,7 +129,7 @@ function grafico(leituras: Leitura[], capacidade: number): SVGSVGElement {
 }
 
 const MATERIAIS: Array<[string, string, string]> = [
-  ["ESP32 DevKit (placa pronta)", "cérebro + Wi-Fi da rede de casa", "R$ 40–80"],
+  ["ESP32 DevKit (placa pronta)", "cérebro + Wi-Fi da rede de casa", "R$ 40 a 80"],
   ["Sensor ultrassônico JSN-SR04T", "à prova d'água, mede até a lâmina", "≈ R$ 45"],
   ["LED verde + LED laranja + resistores 220 Ω", "sinal local sem celular", "≈ R$ 5"],
   ["Buzzer ativo 3,3 V + botão", "alerta sonoro e silêncio de 30 min", "≈ R$ 8"],
@@ -152,7 +152,7 @@ function render() {
   tituloBloco.append(el("h1", undefined, "Caixa que Avisa"));
   tituloBloco.append(el("p", undefined,
     "O nível da caixa d'água medido por ultrassom, a autonomia projetada " +
-    "em horas e o aviso antes de secar — no verão em que a rede falha, " +
+    "em horas e o aviso antes de secar, no verão em que a rede falha, " +
     "saber quantas horas restam muda a decisão da casa."));
   topoInterno.append(boia, tituloBloco);
   topo.append(topoInterno);
@@ -176,8 +176,8 @@ function render() {
     return n;
   };
   numeros.append(
-    numero(resumo.litrosAtuais === null ? "—" : formatarLitros(resumo.litrosAtuais), "na caixa"),
-    numero(resumo.consumoLh === null ? "—"
+    numero(resumo.litrosAtuais === null ? "-" : formatarLitros(resumo.litrosAtuais), "na caixa"),
+    numero(resumo.consumoLh === null ? "-"
       : `${resumo.consumoLh.toFixed(0)} L/h`, "consumo médio"),
     numero(String(resumo.cortes.length), "cortes inferidos"),
   );
@@ -185,7 +185,7 @@ function render() {
 
   const cartaoGrafico = el("section", "cartao");
   cartaoGrafico.id = "simulador";
-  cartaoGrafico.append(el("h2", undefined, "Simulador sem hardware — 48 horas"));
+  cartaoGrafico.append(el("h2", undefined, "Simulador sem hardware, 48 horas"));
   const cenarios = el("div", "cenarios");
   cenarios.setAttribute("role", "group");
   cenarios.setAttribute("aria-label", "Cenários do simulador");
@@ -266,7 +266,7 @@ function render() {
     tabela.append(linha);
   }
   cartaoMateriais.append(tabela, el("p", "descricao",
-    "Total estimado: R$ 145–185. Fontes e data no README; preço varia por loja e frete."));
+    "Total estimado: R$ 145 a 185. Fontes e data no README; preço varia por loja e frete."));
   secoes.append(cartaoRegistro, cartaoMateriais);
   main.append(secoes);
 
@@ -300,7 +300,7 @@ function render() {
 
   main.append(el("p", "aviso",
     "Aviso honesto: estimativa de sensor de baixo custo, calibrada na sua " +
-    "caixa. Não substitui a régua nem promete a hora exata de secar — " +
+    "caixa. Não substitui a régua nem promete a hora exata de secar, " +
     "projeta pelo consumo médio medido."));
   const rodape = el("footer", undefined,
     "Caixa que Avisa · código aberto MIT · simulador com o mesmo núcleo do " +
