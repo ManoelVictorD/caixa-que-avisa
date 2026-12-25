@@ -157,3 +157,40 @@ Procedimento de incidente deste projeto em [`docs/RUNBOOK.md`](RUNBOOK.md): sint
 
 - ESP-18 Documentação e DX: PASSA nesta passada. Criado `llms.txt` na raiz com título, resumo coerente com o README e links só para arquivos existentes, conferidos um a um. Índice Diátaxis em `docs/DOCUMENTACAO.md` separando tutorial, guia de tarefa, referência e explicação sobre os documentos que existem, com modo ausente registrado quando for o caso, sem conteúdo inventado.
 - ESP-19 Release e supply chain: PASSA nesta passada no recorte conferido. `SECURITY.md` ganhou tabela de versões suportadas verdadeira para a versão real do repo (1.0.2), preservado o canal de reporte já existente. CHANGELOG conferido contra essa versão. Sem docs/RELEASE.md próprio até esta data: lacuna registrada, nenhum guia inventado.
+
+## ESP-08 a ESP-14, passada de 2026-12-25 (baseline A175)
+
+HEAD base conferido local e remoto antes da aplicacao: `214bafc95336d5ca87b46418d5488a6f5b5abe0f`.
+Veredito por disciplina, com referencia, decisao e evidencia. N/A so por
+superficie inexistente nomeada, nunca por improbabilidade.
+
+- **ESP-08 Abertura externa validada: N/A.** Sem aplicativo desktop e sem
+  Electron neste repositorio, nao ha `shell.openExternal` nem abertura de
+  destino externo pelo sistema operacional para validar. Referencia da
+  pratica: documentacao de seguranca do Electron.
+- **ESP-09 Divulgacao de vulnerabilidade IoT: PASSA.** firmware ESP32 real em `firmware/`; politica publica de divulgacao em `SECURITY.md` com reporte privado do GitHub, resposta em ate 7 dias e correcao publicada com credito, no espirito da ETSI EN 303 645 clausula 5.2.
+- **ESP-10 Comando de incidente: PASSA.** Secao de comando de incidente
+  com comandante, operacoes e comunicacao nomeados e documento vivo do
+  estado acrescentada a `docs/INCIDENT-RESPONSE.md`, especifica do cenario deste projeto.
+  Referencia: Google SRE Workbook.
+- **ESP-11 Injecao no cabecalho Host: N/A.** aparelho na rede de casa sem hospedagem virtual, sem link absoluto gerado para fora, sem cache compartilhado e sem redefinicao de senha; webhook local validado por destino nomeado.
+  Referencia: OWASP WSTG-INPV-17.
+- **ESP-12 Configuracao segura por padrao: PASSA.** Linha de base por
+  ajuste conferida contra o codigo nesta data, na tabela abaixo.
+  Referencia: NIST SSDF PW.9.
+- **ESP-13 Direitos do titular sem custo: PASSA.** Secao de direitos do
+  artigo 18 da LGPD com canal nomeado, sem custo e registro acrescentada
+  a `PRIVACY.md`, especifica do dado deste projeto.
+- **ESP-14 Tabela de decisao: PASSA.** Teste executavel novo em
+  `simulator/src/tabela-decisao-esp14.test.ts` exercendo as colunas viaveis da regra central: classificacao do nivel da caixa por percentual e validade da leitura (`classificar`).
+  Cobertura medida pelas colunas da tabela declarada no proprio teste,
+  sem coluna viavel de fora. Referencia: ISTQB, tecnica de tabela de
+  decisao, secao 4.2.3.
+
+### Linha de base de configuracao segura por padrao (ESP-12)
+
+| Ajuste | Valor por padrao conferido | Motivo |
+| --- | --- | --- |
+| CSP do simulador (`web/index.html`) | `default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'` | simulador nao chama rede |
+| Limiares de alerta (`simulator/src/caixa.ts`) | baixo em 30 por cento, critico em 15 por cento, histerese de 5 pontos | alerta cedo sem oscilar na fronteira |
+| Firmware | OTA assinada e secure boot declarados em `firmware/sdkconfig.secureboot.defaults`, segredos fora do repositorio em `secrets.h` | atualizacao so com assinatura valida |
