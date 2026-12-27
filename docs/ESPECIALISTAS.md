@@ -194,3 +194,18 @@ superficie inexistente nomeada, nunca por improbabilidade.
 | CSP do simulador (`web/index.html`) | `default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'` | simulador nao chama rede |
 | Limiares de alerta (`simulator/src/caixa.ts`) | baixo em 30 por cento, critico em 15 por cento, histerese de 5 pontos | alerta cedo sem oscilar na fronteira |
 | Firmware | OTA assinada e secure boot declarados em `firmware/sdkconfig.secureboot.defaults`, segredos fora do repositorio em `secrets.h` | atualizacao so com assinatura valida |
+
+## ESP-15 a ESP-21 em 2026-12-27
+
+Revisao das sete praticas na pagina que estima quantas horas a caixa
+d'agua ainda aguenta. A tela nao exibe imagem de conteudo, apenas
+numeros e graficos desenhados, portanto srcset fica sem objeto
+(ESP-15 N/A). O titulo unico descreve a autonomia antes de secar
+(ESP-16). O registro do service worker passou a declarar por que a
+recusa nao impede a leitura da reserva (ESP-17). O .env.example novo
+documenta navegador e as duas chaves do firmware sem nenhum valor
+(ESP-18). A revisao de dependencias do pull request foi lida no
+workflow e reprova severidade alta (ESP-19). O SLO ganhou criterio de
+chamado ligado a reserva superestimada (ESP-20). O calculo de autonomia
+e aritmetica sobre nivel e consumo, sem aprendizado de maquina
+(ESP-21 N/A).

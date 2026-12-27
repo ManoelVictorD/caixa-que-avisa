@@ -317,5 +317,5 @@ if (location.hash.length > 1) {
 
 // PWA (ESP-07): registro do service worker versionado.
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').catch(() => { /* registro recusado nao impede ver a autonomia da caixa; perde-se so o uso fora de linha */ });
 }
